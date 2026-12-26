@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>İstasyon Defteri</title>
+<meta name="theme-color" content="#0f3d34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--zemin:#edf2ef;--yuz:#fff;--yazi:#13231e;--soluk:#52675f;--cizgi:#cbd8d1;--nehir:#0f5c4c;--nehir-acik:#d5e8e0;--isaret:#c2410c;--hata:#b42318;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--zemin:#0c1613;--yuz:#15231f;--yazi:#e5efea;--soluk:#9ab0a7;--cizgi:#2d423a;--nehir:#6cc7ae;--nehir-acik:#1d3a32;--isaret:#c2410c;--hata:#ff9a8c;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.ust{background:#0f3d34;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 22px;position:relative}
+/* Eşel çizgileri */
+.ust::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:
+ repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 60px) 0 100%/100% 10px no-repeat,
+ repeating-linear-gradient(90deg,#ffffff90 0 1px,transparent 1px 12px) 0 100%/100% 5px no-repeat}
+.ust>div{max-width:680px;margin:auto;display:flex;align-items:center;gap:12px;min-height:44px}
+.ust h1{margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere;flex:1}
+.ust a{color:#fff;font-size:26px;line-height:44px;width:36px;text-decoration:none}
+main{max-width:680px;margin:auto;padding:16px}
+h2{font-size:17px;margin:26px 0 10px}
+p{margin:0 0 12px}.soluk{color:var(--soluk);font-size:14px}.hata{color:var(--hata)}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1.5px solid var(--nehir);border-radius:8px;background:none;color:var(--nehir);font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;text-align:center;cursor:pointer}
+.dugme.dolu{background:#0f5c4c;border-color:#0f5c4c;color:#fff}
+.dugme.git{background:var(--isaret);border-color:var(--isaret);color:#fff}
+.dugme.sil{border-color:var(--hata);color:var(--hata)}
+.dugme:disabled{opacity:.55}
+.tam{width:100%}
+:focus-visible{outline:3px solid var(--isaret);outline-offset:2px}
+.sira{display:flex;gap:10px;flex-wrap:wrap}.sira>*{flex:1 1 130px}
+label{display:block;font-size:14px;color:var(--soluk);margin-bottom:12px}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid var(--cizgi);border-radius:8px;background:var(--yuz);color:var(--yazi);font:inherit;font-size:16px}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.liste{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--cizgi)}
+.liste li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--cizgi);padding:10px 0}
+.liste .ad{flex:1;min-width:0;color:inherit;text-decoration:none;padding:4px 0;overflow-wrap:anywhere}
+.liste b{display:block}.liste small{color:var(--soluk);font-size:14px}
+.liste .dugme{padding:0 14px;font-size:15px}
+.harita{height:240px;border:1px solid var(--cizgi);border-radius:8px;z-index:0;margin-bottom:8px}
+.harita.buyuk{height:calc(100dvh - 270px);min-height:320px}
+.leaflet-popup-content a.dugme{color:#fff;margin-top:8px}
+.bos{padding:32px 0;text-align:center}
+.sonuc{background:var(--nehir-acik);border-radius:8px;padding:14px 16px;margin:16px 0}
+.q{font-size:34px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}.q span{font-size:17px;font-weight:500}
+.dik{display:grid;grid-template-columns:22px 1fr 1fr 1fr 1fr 44px;gap:6px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--soluk)}
+.dik input{margin:0;padding:8px 6px;min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.dik button{height:48px;border:0;background:none;color:var(--hata);font-size:20px;cursor:pointer}
+.dik.bas span{text-align:right}
+.kesit{width:100%;height:auto;display:block;margin-top:10px}
+.alt{position:fixed;inset:auto 0 0;z-index:5;background:var(--yuz);border-top:1px solid var(--cizgi);padding-bottom:env(safe-area-inset-bottom,0px)}
+.alt div{max-width:680px;margin:auto;display:flex}
+.alt a{flex:1;text-align:center;padding:17px 4px 14px;color:var(--soluk);text-decoration:none;font-weight:600;border-top:3px solid transparent}
+.alt a[aria-current]{color:var(--nehir);border-color:var(--nehir)}
+#bildirim{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:6;max-width:480px;margin:auto;padding:12px 16px;border-radius:8px;background:#13231e;color:#fff;border:1px solid #52675f}
+#bildirim:empty{display:none}
+</style>
+</head>
+<body>
+<header class="ust"><div><a id="geri" href="#/" aria-label="Geri">‹</a><h1 id="baslik">İstasyonlar</h1></div></header>
+<main id="ekran"></main>
+<div id="bildirim" role="status"></div>
+<nav class="alt" aria-label="Bölümler"><div><a href="#/" data-s="ist">İstasyonlar</a><a href="#/harita" data-s="harita">Harita</a><a href="#/debi" data-s="debi">Debi hesapla</a></div></nav>
+<script src="leaflet.js"></script>
+<script src="konum.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
